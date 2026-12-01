@@ -8,11 +8,84 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <!--
-        This is the main content area of your application.
-        Add your UI elements here — for example, controls, layouts, and data-bound views.
-        Use 'dotnet new winui-page' to create additional pages and navigate to them via
-        the Frame in MainWindow (RootFrame).
-    -->
-    <Grid />
+    <Grid>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                MaxWidth="480"
+                Padding="32"
+                Spacing="24">
+                <StackPanel Spacing="8">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Text="Set your tempo"
+                        Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Text="Audio playback is not available yet."
+                        TextAlignment="Center"
+                        Opacity="0.7" />
+                </StackPanel>
+
+                <StackPanel Spacing="0">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Text="BPM"
+                        CharacterSpacing="120"
+                        Opacity="0.7" />
+                    <TextBlock
+                        x:Name="TempoDisplay"
+                        HorizontalAlignment="Center"
+                        Text="120"
+                        FontSize="96"
+                        FontWeight="SemiBold"
+                        TextAlignment="Center" />
+                </StackPanel>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button
+                        x:Name="DecreaseTempoButton"
+                        Grid.Column="0"
+                        Content="−"
+                        MinWidth="56"
+                        MinHeight="48"
+                        FontSize="24"
+                        AutomationProperties.Name="Decrease tempo"
+                        Click="DecreaseTempoButton_Click" />
+                    <NumberBox
+                        x:Name="TempoInput"
+                        Grid.Column="1"
+                        Header="Tempo"
+                        Value="120"
+                        Minimum="40"
+                        Maximum="300"
+                        SmallChange="1"
+                        SpinButtonPlacementMode="Hidden"
+                        ValueChanged="TempoInput_ValueChanged" />
+                    <Button
+                        x:Name="IncreaseTempoButton"
+                        Grid.Column="2"
+                        Content="+"
+                        MinWidth="56"
+                        MinHeight="48"
+                        FontSize="24"
+                        AutomationProperties.Name="Increase tempo"
+                        Click="IncreaseTempoButton_Click" />
+                </Grid>
+
+                <Button
+                    x:Name="StartStopButton"
+                    HorizontalAlignment="Stretch"
+                    MinHeight="48"
+                    Content="Start"
+                    Click="StartStopButton_Click" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </Page>
