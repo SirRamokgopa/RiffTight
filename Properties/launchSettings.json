@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "RiffTight (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "RiffTight (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
