@@ -1,17 +1,18 @@
 using Microsoft.UI.Xaml.Controls;
+using RiffTight.Core.Domain;
 
 namespace RiffTight
 {
     public sealed partial class MainPage : Page
     {
-        private const int MinimumTempo = 40;
-        private const int MaximumTempo = 300;
         private int _tempo = 120;
         private bool _isRunning;
 
         public MainPage()
         {
             InitializeComponent();
+            TempoInput.Minimum = Tempo.MinimumBeatsPerMinute;
+            TempoInput.Maximum = Tempo.MaximumBeatsPerMinute;
             UpdateTempoControls();
         }
 
@@ -44,7 +45,7 @@ namespace RiffTight
 
         private void SetTempo(int tempo)
         {
-            _tempo = Math.Clamp(tempo, MinimumTempo, MaximumTempo);
+            _tempo = Math.Clamp(tempo, Tempo.MinimumBeatsPerMinute, Tempo.MaximumBeatsPerMinute);
             UpdateTempoControls();
         }
 

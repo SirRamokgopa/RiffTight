@@ -63,8 +63,6 @@
                         Grid.Column="1"
                         Header="Tempo"
                         Value="120"
-                        Minimum="40"
-                        Maximum="300"
                         SmallChange="1"
                         SpinButtonPlacementMode="Hidden"
                         ValueChanged="TempoInput_ValueChanged" />
