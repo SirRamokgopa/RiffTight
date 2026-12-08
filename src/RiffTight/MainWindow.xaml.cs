@@ -23,6 +23,12 @@ namespace RiffTight
 
             // Navigate the root frame to the main page on startup.
             RootFrame.Navigate(typeof(MainPage));
+            Closed += MainWindow_Closed;
+        }
+
+        private void MainWindow_Closed(object sender, WindowEventArgs args)
+        {
+            (RootFrame.Content as MainPage)?.ReleaseAudio();
         }
     }
 }

@@ -23,10 +23,12 @@
                         Style="{StaticResource TitleTextBlockStyle}" />
                     <TextBlock
                         HorizontalAlignment="Center"
-                        Text="Audio playback is not available yet."
+                        Text="Choose your tempo and rhythm."
                         TextAlignment="Center"
                         Opacity="0.7" />
                 </StackPanel>
+
+                <InfoBar x:Name="PlaybackErrorBar" Severity="Error" IsOpen="False" IsClosable="True" />
 
                 <StackPanel Spacing="0">
                     <TextBlock
@@ -76,6 +78,38 @@
                         AutomationProperties.Name="Increase tempo"
                         Click="IncreaseTempoButton_Click" />
                 </Grid>
+
+                <StackPanel Spacing="4">
+                    <ComboBox
+                        x:Name="TimeSignatureInput"
+                        Header="Time signature"
+                        HorizontalAlignment="Stretch"
+                        SelectionChanged="TimeSignatureInput_SelectionChanged" />
+                    <TextBlock x:Name="BeatUnitLabel" Text="BPM counts quarter-note beats." Opacity="0.7" />
+                </StackPanel>
+
+                <ComboBox
+                    x:Name="SubdivisionInput"
+                    Header="Subdivision"
+                    HorizontalAlignment="Stretch"
+                    SelectionChanged="SubdivisionInput_SelectionChanged" />
+
+                <StackPanel HorizontalAlignment="Center" Spacing="8">
+                    <Border
+                        x:Name="AccentIndicator"
+                        Background="{ThemeResource AccentFillColorDefaultBrush}"
+                        CornerRadius="4"
+                        Padding="12,4"
+                        Visibility="Collapsed">
+                        <TextBlock Text="ACCENT" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                    </Border>
+                    <TextBlock
+                        x:Name="BeatStatus"
+                        HorizontalAlignment="Center"
+                        Text="Ready"
+                        Style="{StaticResource SubtitleTextBlockStyle}"
+                        AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
 
                 <Button
                     x:Name="StartStopButton"
