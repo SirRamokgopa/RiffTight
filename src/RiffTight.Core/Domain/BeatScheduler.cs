@@ -5,7 +5,8 @@ public readonly record struct BeatEvent(
     int BeatInMeasure,
     long SubdivisionIndex,
     bool IsBeat,
-    bool IsAccented);
+    bool IsAccented,
+    TimeSignature TimeSignature);
 
 public sealed class BeatScheduler
 {
@@ -78,7 +79,8 @@ public sealed class BeatScheduler
                 beatInMeasure,
                 subdivisionIndex,
                 isBeat,
-                isBeat && beatInMeasure == 0));
+                isBeat && beatInMeasure == 0,
+                _timeSignature));
 
             if (isBeat)
             {

@@ -12,7 +12,6 @@ internal sealed class ClickWaveProvider : IWaveProvider
     private readonly BeatScheduler _scheduler;
     private readonly PlaybackBeatTracker _beatTracker = new();
     private readonly int _clickSampleCount = (int)(SampleRate * ClickDurationSeconds);
-    private TimeSignature _timeSignature;
     private long _generatedFrames;
     private int _clickSampleIndex;
     private double _clickFrequency;
@@ -23,7 +22,6 @@ internal sealed class ClickWaveProvider : IWaveProvider
     public ClickWaveProvider(Tempo tempo, TimeSignature timeSignature, Subdivision subdivision)
     {
         _scheduler = new BeatScheduler(SampleRate, tempo, timeSignature, subdivision);
-        _timeSignature = timeSignature;
     }
 
     public PlaybackBeat? GetPlayedBeat(long playedFrames)
@@ -47,7 +45,6 @@ internal sealed class ClickWaveProvider : IWaveProvider
         lock (_gate)
         {
             _scheduler.SetTimeSignature(timeSignature);
-            _timeSignature = timeSignature;
         }
     }
 
@@ -79,7 +76,7 @@ internal sealed class ClickWaveProvider : IWaveProvider
                 if (beat.IsBeat)
                 {
                     _beatTracker.Add(_generatedFrames + beat.FrameOffset,
-                        new PlaybackBeat(beat.BeatInMeasure, _timeSignature.BeatsPerMeasure, beat.IsAccented));
+                        new PlaybackBeat(beat.BeatInMeasure, beat.TimeSignature, beat.IsAccented));
                 }
             }
 

@@ -1,5 +1,6 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using NAudio;
 using RiffTight.Core.Audio;
@@ -15,6 +16,8 @@ namespace RiffTight
         private int _tempo = 120;
         private bool _initialized;
         private int _playbackGeneration;
+        private TimeSignature? _displayedSignature;
+        private int? _activeCircle;
 
         public MainPage()
         {
@@ -42,6 +45,7 @@ namespace RiffTight
             Unloaded += MainPage_Unloaded;
             _initialized = true;
             UpdateTempoControls();
+            UpdateBeatIndicator(((Selection<TimeSignature>)TimeSignatureInput.SelectedItem).Value, null);
         }
 
         private void MainPage_Loaded(object sender, RoutedEventArgs e)
@@ -91,6 +95,10 @@ namespace RiffTight
                     _ => "quarter-note"
                 };
                 BeatUnitLabel.Text = $"BPM counts {beatUnit} beats.";
+                if (_engine?.IsRunning != true)
+                {
+                    UpdateBeatIndicator(selection.Value, null);
+                }
             }
         }
 
@@ -129,7 +137,6 @@ namespace RiffTight
                 _playbackGeneration++;
                 _engine.Start(new Tempo(_tempo), signature.Value, subdivision.Value);
                 StartStopButton.Content = "Stop";
-                BeatStatus.Text = "Starting...";
                 _beatTimer.Start();
             }
             catch (Exception ex) when (IsPlaybackException(ex))
@@ -143,8 +150,11 @@ namespace RiffTight
             _playbackGeneration++;
             _beatTimer.Stop();
             StartStopButton.Content = "Start";
-            BeatStatus.Text = "Ready";
-            AccentIndicator.Visibility = Visibility.Collapsed;
+            if (TimeSignatureInput.SelectedItem is Selection<TimeSignature> signature)
+            {
+                UpdateBeatIndicator(signature.Value, null);
+            }
+
             try
             {
                 _engine?.Stop();
@@ -165,13 +175,7 @@ namespace RiffTight
                     return;
                 }
 
-                string status = $"Beat {current.BeatInMeasure + 1} of {current.BeatsPerMeasure}";
-                if (BeatStatus.Text != status)
-                {
-                    BeatStatus.Text = status;
-                }
-
-                AccentIndicator.Visibility = current.IsAccented ? Visibility.Visible : Visibility.Collapsed;
+                UpdateBeatIndicator(current.TimeSignature, current.CircleIndex);
             }
             catch (Exception ex) when (IsPlaybackException(ex))
             {
@@ -215,6 +219,41 @@ namespace RiffTight
             {
                 TempoInput.Value = _tempo;
             }
+        }
+
+        private void UpdateBeatIndicator(TimeSignature signature, int? activeCircle)
+        {
+            if (_displayedSignature == signature && _activeCircle == activeCircle)
+            {
+                return;
+            }
+
+            if (_displayedSignature != signature)
+            {
+                BeatIndicator.Children.Clear();
+                for (int i = 0; i < signature.Numerator; i++)
+                {
+                    BeatIndicator.Children.Add(new Border());
+                }
+
+                _displayedSignature = signature;
+            }
+
+            for (int i = 0; i < BeatIndicator.Children.Count; i++)
+            {
+                string style = (i == 0, i == activeCircle) switch
+                {
+                    (true, true) => "CurrentAccentBeatCircleStyle",
+                    (true, false) => "AccentBeatCircleStyle",
+                    (false, true) => "CurrentBeatCircleStyle",
+                    _ => "BeatCircleStyle"
+                };
+                ((Border)BeatIndicator.Children[i]).Style = (Style)Resources[style];
+            }
+
+            _activeCircle = activeCircle;
+            string position = activeCircle is int index ? $"Position {index + 1} of {signature.Numerator}" : "Ready";
+            AutomationProperties.SetName(BeatIndicator, $"{signature.Numerator}/{signature.Denominator}. {position}. First position accented.");
         }
 
         private void ShowError(string message)

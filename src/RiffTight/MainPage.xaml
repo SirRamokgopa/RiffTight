@@ -8,6 +8,26 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
+    <Page.Resources>
+        <Style x:Key="BeatCircleStyle" TargetType="Border">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+        </Style>
+        <Style x:Key="AccentBeatCircleStyle" TargetType="Border" BasedOn="{StaticResource BeatCircleStyle}">
+            <Setter Property="BorderBrush" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            <Setter Property="BorderThickness" Value="3" />
+        </Style>
+        <Style x:Key="CurrentBeatCircleStyle" TargetType="Border" BasedOn="{StaticResource BeatCircleStyle}">
+            <Setter Property="Background" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="CurrentAccentBeatCircleStyle" TargetType="Border" BasedOn="{StaticResource AccentBeatCircleStyle}">
+            <Setter Property="Background" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+        </Style>
+    </Page.Resources>
+
     <Grid>
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
@@ -102,22 +122,13 @@
                             Click="IncreaseTempoButton_Click" />
                     </Grid>
 
-                    <StackPanel HorizontalAlignment="Center" Spacing="8">
-                        <Border
-                            x:Name="AccentIndicator"
-                            Background="{ThemeResource AccentFillColorDefaultBrush}"
-                            CornerRadius="4"
-                            Padding="12,4"
-                            Visibility="Collapsed">
-                            <TextBlock Text="ACCENT" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-                        </Border>
-                        <TextBlock
-                            x:Name="BeatStatus"
-                            HorizontalAlignment="Center"
-                            Text="Ready"
-                            Style="{StaticResource SubtitleTextBlockStyle}"
+                    <Viewbox HorizontalAlignment="Center" StretchDirection="DownOnly">
+                        <StackPanel
+                            x:Name="BeatIndicator"
+                            Orientation="Horizontal"
+                            AutomationProperties.AccessibilityView="Content"
                             AutomationProperties.LiveSetting="Polite" />
-                    </StackPanel>
+                    </Viewbox>
 
                     <Button
                         x:Name="StartStopButton"

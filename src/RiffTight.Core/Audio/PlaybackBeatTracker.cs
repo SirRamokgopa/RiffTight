@@ -1,6 +1,11 @@
+using RiffTight.Core.Domain;
+
 namespace RiffTight.Core.Audio;
 
-public readonly record struct PlaybackBeat(int BeatInMeasure, int BeatsPerMeasure, bool IsAccented);
+public readonly record struct PlaybackBeat(int BeatInMeasure, TimeSignature TimeSignature, bool IsAccented)
+{
+    public int CircleIndex => BeatInMeasure * TimeSignature.Numerator / TimeSignature.BeatsPerMeasure;
+}
 
 internal sealed class PlaybackBeatTracker
 {

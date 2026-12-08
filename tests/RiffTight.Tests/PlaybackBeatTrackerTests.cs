@@ -10,9 +10,10 @@ public sealed class PlaybackBeatTrackerTests
     public void TrackerReportsOnlyTheLatestBeatReachedByTheDevice()
     {
         var tracker = new PlaybackBeatTracker();
-        var first = new PlaybackBeat(0, 4, true);
-        var second = new PlaybackBeat(1, 4, false);
-        var third = new PlaybackBeat(2, 4, false);
+        var signature = new TimeSignature(4, 4);
+        var first = new PlaybackBeat(0, signature, true);
+        var second = new PlaybackBeat(1, signature, false);
+        var third = new PlaybackBeat(2, signature, false);
         tracker.Add(100, first);
         tracker.Add(200, second);
         tracker.Add(300, third);
@@ -34,9 +35,9 @@ public sealed class PlaybackBeatTrackerTests
         provider.SetTimeSignature(new TimeSignature(3, 4));
         provider.Read(buffer, 0, buffer.Length);
 
-        Assert.AreEqual(new PlaybackBeat(0, 4, true), provider.GetPlayedBeat(0));
-        Assert.AreEqual(new PlaybackBeat(0, 4, true), provider.GetPlayedBeat(23_999));
-        Assert.AreEqual(new PlaybackBeat(0, 3, true), provider.GetPlayedBeat(24_000));
+        Assert.AreEqual(new PlaybackBeat(0, new TimeSignature(4, 4), true), provider.GetPlayedBeat(0));
+        Assert.AreEqual(new PlaybackBeat(0, new TimeSignature(4, 4), true), provider.GetPlayedBeat(23_999));
+        Assert.AreEqual(new PlaybackBeat(0, new TimeSignature(3, 4), true), provider.GetPlayedBeat(24_000));
     }
 
     [TestMethod]
@@ -46,7 +47,32 @@ public sealed class PlaybackBeatTrackerTests
         provider.Read(new byte[20_000], 0, 20_000);
         provider.Read(new byte[30_000], 0, 30_000);
 
-        Assert.AreEqual(new PlaybackBeat(0, 2, true), provider.GetPlayedBeat(23_999));
-        Assert.AreEqual(new PlaybackBeat(1, 2, false), provider.GetPlayedBeat(24_000));
+        Assert.AreEqual(new PlaybackBeat(0, new TimeSignature(2, 4), true), provider.GetPlayedBeat(23_999));
+        Assert.AreEqual(new PlaybackBeat(1, new TimeSignature(2, 4), false), provider.GetPlayedBeat(24_000));
+    }
+
+    [TestMethod]
+    public void MeterChangeIsAppliedOnlyAtTheNextBeatEvenAcrossSmallBuffers()
+    {
+        var provider = new ClickWaveProvider(new Tempo(120), new TimeSignature(4, 4), Subdivision.EighthNotes);
+        provider.Read(new byte[2_000], 0, 2_000);
+        provider.SetTimeSignature(new TimeSignature(6, 8));
+        provider.Read(new byte[40_000], 0, 40_000);
+
+        Assert.AreEqual(new PlaybackBeat(0, new TimeSignature(4, 4), true), provider.GetPlayedBeat(20_999));
+        provider.Read(new byte[8_000], 0, 8_000);
+        Assert.AreEqual(new PlaybackBeat(0, new TimeSignature(6, 8), true), provider.GetPlayedBeat(24_000));
+    }
+
+    [TestMethod]
+    public void CompoundBeatsMapToTheFirstEighthNoteInEachGroup()
+    {
+        var signature = new TimeSignature(12, 8);
+        int[] positions = Enumerable.Range(0, signature.BeatsPerMeasure)
+            .Select(i => new PlaybackBeat(i, signature, i == 0).CircleIndex)
+            .ToArray();
+
+        CollectionAssert.AreEqual(new[] { 0, 3, 6, 9 }, positions);
+        Assert.AreEqual(4, new PlaybackBeat(4, new TimeSignature(7, 8), false).CircleIndex);
     }
 }
