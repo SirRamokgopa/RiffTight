@@ -9,115 +9,147 @@
     mc:Ignorable="d">
 
     <Grid>
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState>
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="700" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="RhythmColumn.Width" Value="*" />
+                        <Setter Target="ContentGrid.ColumnSpacing" Value="80" />
+                        <Setter Target="RhythmPanel.(Grid.Row)" Value="0" />
+                        <Setter Target="RhythmPanel.(Grid.Column)" Value="1" />
+                        <Setter Target="RhythmPanel.Margin" Value="0,18,0,0" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <StackPanel
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                MaxWidth="480"
-                Padding="32"
-                Spacing="24">
-                <StackPanel Spacing="8">
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        Text="Set your tempo"
-                        Style="{StaticResource TitleTextBlockStyle}" />
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        Text="Choose your tempo and rhythm."
-                        TextAlignment="Center"
-                        Opacity="0.7" />
-                </StackPanel>
+            <Grid x:Name="ContentGrid" MaxWidth="680" Padding="32">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="RhythmColumn" Width="0" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                <InfoBar x:Name="PlaybackErrorBar" Severity="Error" IsOpen="False" IsClosable="True" />
+                <StackPanel MaxWidth="240" HorizontalAlignment="Center" Spacing="24">
+                    <StackPanel Spacing="8">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            Text="Set your tempo"
+                            Style="{StaticResource TitleTextBlockStyle}" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            Text="Choose your tempo and rhythm."
+                            TextAlignment="Center"
+                            TextWrapping="Wrap"
+                            Opacity="0.7" />
+                    </StackPanel>
 
-                <StackPanel Spacing="0">
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        Text="BPM"
-                        CharacterSpacing="120"
-                        Opacity="0.7" />
-                    <TextBlock
-                        x:Name="TempoDisplay"
-                        HorizontalAlignment="Center"
-                        Text="120"
-                        FontSize="96"
-                        FontWeight="SemiBold"
-                        TextAlignment="Center" />
-                </StackPanel>
+                    <InfoBar x:Name="PlaybackErrorBar" Severity="Error" IsOpen="False" IsClosable="True" />
 
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="0">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            Text="BPM"
+                            CharacterSpacing="120"
+                            Opacity="0.7" />
+                        <TextBlock
+                            x:Name="TempoDisplay"
+                            HorizontalAlignment="Center"
+                            Text="120"
+                            FontSize="96"
+                            FontWeight="SemiBold"
+                            TextAlignment="Center" />
+                    </StackPanel>
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button
+                            x:Name="DecreaseTempoButton"
+                            Grid.Column="0"
+                            Content="−"
+                            MinWidth="56"
+                            MinHeight="48"
+                            FontSize="24"
+                            AutomationProperties.Name="Decrease tempo"
+                            Click="DecreaseTempoButton_Click" />
+                        <NumberBox
+                            x:Name="TempoInput"
+                            Grid.Column="1"
+                            Header="Tempo"
+                            Value="120"
+                            SmallChange="1"
+                            SpinButtonPlacementMode="Hidden"
+                            ValueChanged="TempoInput_ValueChanged" />
+                        <Button
+                            x:Name="IncreaseTempoButton"
+                            Grid.Column="2"
+                            Content="+"
+                            MinWidth="56"
+                            MinHeight="48"
+                            FontSize="24"
+                            AutomationProperties.Name="Increase tempo"
+                            Click="IncreaseTempoButton_Click" />
+                    </Grid>
+
+                    <StackPanel HorizontalAlignment="Center" Spacing="8">
+                        <Border
+                            x:Name="AccentIndicator"
+                            Background="{ThemeResource AccentFillColorDefaultBrush}"
+                            CornerRadius="4"
+                            Padding="12,4"
+                            Visibility="Collapsed">
+                            <TextBlock Text="ACCENT" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                        </Border>
+                        <TextBlock
+                            x:Name="BeatStatus"
+                            HorizontalAlignment="Center"
+                            Text="Ready"
+                            Style="{StaticResource SubtitleTextBlockStyle}"
+                            AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+
                     <Button
-                        x:Name="DecreaseTempoButton"
-                        Grid.Column="0"
-                        Content="−"
-                        MinWidth="56"
-                        MinHeight="48"
-                        FontSize="24"
-                        AutomationProperties.Name="Decrease tempo"
-                        Click="DecreaseTempoButton_Click" />
-                    <NumberBox
-                        x:Name="TempoInput"
-                        Grid.Column="1"
-                        Header="Tempo"
-                        Value="120"
-                        SmallChange="1"
-                        SpinButtonPlacementMode="Hidden"
-                        ValueChanged="TempoInput_ValueChanged" />
-                    <Button
-                        x:Name="IncreaseTempoButton"
-                        Grid.Column="2"
-                        Content="+"
-                        MinWidth="56"
-                        MinHeight="48"
-                        FontSize="24"
-                        AutomationProperties.Name="Increase tempo"
-                        Click="IncreaseTempoButton_Click" />
-                </Grid>
-
-                <StackPanel Spacing="4">
-                    <ComboBox
-                        x:Name="TimeSignatureInput"
-                        Header="Time signature"
+                        x:Name="StartStopButton"
                         HorizontalAlignment="Stretch"
-                        SelectionChanged="TimeSignatureInput_SelectionChanged" />
-                    <TextBlock x:Name="BeatUnitLabel" Text="BPM counts quarter-note beats." Opacity="0.7" />
+                        MinHeight="48"
+                        Content="Start"
+                        Click="StartStopButton_Click" />
                 </StackPanel>
 
-                <ComboBox
-                    x:Name="SubdivisionInput"
-                    Header="Subdivision"
-                    HorizontalAlignment="Stretch"
-                    SelectionChanged="SubdivisionInput_SelectionChanged" />
+                <StackPanel
+                    x:Name="RhythmPanel"
+                    Grid.Row="1"
+                    MaxWidth="240"
+                    Margin="0,24,0,0"
+                    HorizontalAlignment="Center"
+                    Spacing="24">
+                    <StackPanel Spacing="4">
+                        <ComboBox
+                            x:Name="TimeSignatureInput"
+                            Header="Time signature"
+                            HorizontalAlignment="Stretch"
+                            SelectionChanged="TimeSignatureInput_SelectionChanged" />
+                        <TextBlock x:Name="BeatUnitLabel" Text="BPM counts quarter-note beats." TextWrapping="Wrap" Opacity="0.7" />
+                    </StackPanel>
 
-                <StackPanel HorizontalAlignment="Center" Spacing="8">
-                    <Border
-                        x:Name="AccentIndicator"
-                        Background="{ThemeResource AccentFillColorDefaultBrush}"
-                        CornerRadius="4"
-                        Padding="12,4"
-                        Visibility="Collapsed">
-                        <TextBlock Text="ACCENT" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-                    </Border>
-                    <TextBlock
-                        x:Name="BeatStatus"
-                        HorizontalAlignment="Center"
-                        Text="Ready"
-                        Style="{StaticResource SubtitleTextBlockStyle}"
-                        AutomationProperties.LiveSetting="Polite" />
+                    <ComboBox
+                        x:Name="SubdivisionInput"
+                        Header="Subdivision"
+                        HorizontalAlignment="Stretch"
+                        SelectionChanged="SubdivisionInput_SelectionChanged" />
                 </StackPanel>
-
-                <Button
-                    x:Name="StartStopButton"
-                    HorizontalAlignment="Stretch"
-                    MinHeight="48"
-                    Content="Start"
-                    Click="StartStopButton_Click" />
-            </StackPanel>
+            </Grid>
         </ScrollViewer>
     </Grid>
 </Page>
