@@ -3,9 +3,10 @@ using RiffTight.Core.Domain;
 
 namespace RiffTight.Core.Audio;
 
-public sealed class MetronomePlaybackErrorEventArgs(Exception exception) : EventArgs
+public sealed class MetronomePlaybackErrorEventArgs(Exception exception, long sessionId) : EventArgs
 {
     public Exception Exception { get; } = exception;
+    public long SessionId { get; } = sessionId;
 }
 
 public sealed class MetronomeEngine : IDisposable
@@ -14,6 +15,7 @@ public sealed class MetronomeEngine : IDisposable
     private WaveOutEvent? _output;
     private ClickWaveProvider? _provider;
     private bool _disposed;
+    private long _sessionId;
 
     public event EventHandler<MetronomePlaybackErrorEventArgs>? PlaybackError;
 
@@ -24,6 +26,17 @@ public sealed class MetronomeEngine : IDisposable
             lock (_gate)
             {
                 return _output is not null;
+            }
+        }
+    }
+
+    public long SessionId
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _sessionId;
             }
         }
     }
@@ -59,6 +72,21 @@ public sealed class MetronomeEngine : IDisposable
 
             _provider = provider;
             _output = output;
+            _sessionId++;
+        }
+    }
+
+    public PlaybackBeat? GetPlayedBeat()
+    {
+        lock (_gate)
+        {
+            if (_output is null || _provider is null)
+            {
+                return null;
+            }
+
+            long playedFrames = _output.GetPosition() / _provider.WaveFormat.BlockAlign;
+            return _provider.GetPlayedBeat(playedFrames);
         }
     }
 
@@ -120,10 +148,19 @@ public sealed class MetronomeEngine : IDisposable
 
     private void Output_PlaybackStopped(object? sender, StoppedEventArgs e)
     {
-        if (e.Exception is not null)
+        long sessionId;
+        lock (_gate)
         {
-            PlaybackError?.Invoke(this, new MetronomePlaybackErrorEventArgs(e.Exception));
+            if (!ReferenceEquals(sender, _output))
+            {
+                return;
+            }
+
+            sessionId = _sessionId;
         }
+
+        var exception = e.Exception ?? new InvalidOperationException("The audio output stopped unexpectedly.");
+        PlaybackError?.Invoke(this, new MetronomePlaybackErrorEventArgs(exception, sessionId));
     }
 
     private void StopAndDispose(WaveOutEvent? output)
@@ -134,7 +171,13 @@ public sealed class MetronomeEngine : IDisposable
         }
 
         output.PlaybackStopped -= Output_PlaybackStopped;
-        output.Stop();
-        output.Dispose();
+        try
+        {
+            output.Stop();
+        }
+        finally
+        {
+            output.Dispose();
+        }
     }
 }

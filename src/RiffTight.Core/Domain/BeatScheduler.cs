@@ -13,6 +13,9 @@ public sealed class BeatScheduler
     private Tempo _tempo;
     private TimeSignature _timeSignature;
     private Subdivision _subdivision;
+    private Tempo? _pendingTempo;
+    private TimeSignature? _pendingTimeSignature;
+    private Subdivision? _pendingSubdivision;
     private long _framePosition;
     private long _nextBeatFrame;
     private long _nextSubdivisionFrame;
@@ -61,7 +64,12 @@ public sealed class BeatScheduler
                 ? Math.Min(_nextBeatFrame, _nextSubdivisionFrame)
                 : hasBeat ? _nextBeatFrame : _nextSubdivisionFrame;
             bool isBeat = hasBeat && _nextBeatFrame == eventFrame;
-            bool isSubdivision = hasSubdivision && _nextSubdivisionFrame == eventFrame;
+            if (isBeat)
+            {
+                ApplyPendingChanges();
+            }
+
+            bool isSubdivision = _nextSubdivisionFrame == eventFrame;
             int beatInMeasure = isBeat ? (int)(_beatIndex % _timeSignature.BeatsPerMeasure) : -1;
             long subdivisionIndex = isSubdivision ? _subdivisionIndex : -1;
 
@@ -91,21 +99,48 @@ public sealed class BeatScheduler
 
     public void SetTempo(Tempo tempo)
     {
-        _tempo = tempo;
-        _beatRemainder = 0;
-        ResetSubdivisionGrid();
+        _pendingTempo = tempo;
     }
 
     public void SetTimeSignature(TimeSignature timeSignature)
     {
-        _timeSignature = timeSignature;
-        _beatIndex = 0;
-        ResetSubdivisionGrid();
+        ArgumentNullException.ThrowIfNull(timeSignature);
+        _pendingTimeSignature = timeSignature;
     }
 
     public void SetSubdivision(Subdivision subdivision)
     {
-        _subdivision = subdivision;
+        _ = GetNoteDuration(subdivision);
+        _pendingSubdivision = subdivision;
+    }
+
+    private void ApplyPendingChanges()
+    {
+        if (_pendingTempo is null && _pendingTimeSignature is null && _pendingSubdivision is null)
+        {
+            return;
+        }
+
+        if (_pendingTempo is Tempo tempo)
+        {
+            _tempo = tempo;
+            _pendingTempo = null;
+            _beatRemainder = 0;
+        }
+
+        if (_pendingTimeSignature is TimeSignature signature)
+        {
+            _timeSignature = signature;
+            _pendingTimeSignature = null;
+            _beatIndex = 0;
+        }
+
+        if (_pendingSubdivision is Subdivision subdivision)
+        {
+            _subdivision = subdivision;
+            _pendingSubdivision = null;
+        }
+
         ResetSubdivisionGrid();
     }
 

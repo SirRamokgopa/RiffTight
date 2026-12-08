@@ -10,7 +10,10 @@ internal sealed class ClickWaveProvider : IWaveProvider
     private const double ClickDurationSeconds = 0.012;
     private readonly object _gate = new();
     private readonly BeatScheduler _scheduler;
+    private readonly PlaybackBeatTracker _beatTracker = new();
     private readonly int _clickSampleCount = (int)(SampleRate * ClickDurationSeconds);
+    private TimeSignature _timeSignature;
+    private long _generatedFrames;
     private int _clickSampleIndex;
     private double _clickFrequency;
     private double _clickAmplitude;
@@ -20,6 +23,15 @@ internal sealed class ClickWaveProvider : IWaveProvider
     public ClickWaveProvider(Tempo tempo, TimeSignature timeSignature, Subdivision subdivision)
     {
         _scheduler = new BeatScheduler(SampleRate, tempo, timeSignature, subdivision);
+        _timeSignature = timeSignature;
+    }
+
+    public PlaybackBeat? GetPlayedBeat(long playedFrames)
+    {
+        lock (_gate)
+        {
+            return _beatTracker.AdvanceTo(playedFrames);
+        }
     }
 
     public void SetTempo(Tempo tempo)
@@ -35,6 +47,7 @@ internal sealed class ClickWaveProvider : IWaveProvider
         lock (_gate)
         {
             _scheduler.SetTimeSignature(timeSignature);
+            _timeSignature = timeSignature;
         }
     }
 
@@ -61,6 +74,16 @@ internal sealed class ClickWaveProvider : IWaveProvider
         lock (_gate)
         {
             var events = _scheduler.ReadEvents(count / WaveFormat.BlockAlign);
+            foreach (var beat in events)
+            {
+                if (beat.IsBeat)
+                {
+                    _beatTracker.Add(_generatedFrames + beat.FrameOffset,
+                        new PlaybackBeat(beat.BeatInMeasure, _timeSignature.BeatsPerMeasure, beat.IsAccented));
+                }
+            }
+
+            _generatedFrames += count / WaveFormat.BlockAlign;
             int eventIndex = 0;
 
             for (int frame = 0; frame < count / WaveFormat.BlockAlign; frame++)
